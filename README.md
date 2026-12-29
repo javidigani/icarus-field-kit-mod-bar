@@ -91,6 +91,8 @@ The bar has no key of its own, and you can't click it. The keys on it belong to 
 
 If you give one of these mods another key in its settings, the bar shows that key. When something happens while a menu is open, the icon glows once you close the menu.
 
+To try the bar without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
+
 These settings are in `ue4ss\Mods\IcarusVanillaPlus_ModBar_settings.txt`, which appears after the first start. Restart the game after a change. Delete the file to go back to the defaults.
 
 | Setting | What it does |
@@ -126,6 +128,7 @@ If a mod has no icon, it isn't running, or it is an older version that doesn't t
 | `Scripts/fonts.lua` | Finds the game's own fonts |
 | `Scripts/options.lua` | Reads your settings, and writes the file at the first start |
 | `icons/` | A faint and a lit picture for each mod |
+| `docs/` | Interactive simulation of the bar, see [docs/README.md](docs/README.md) |
 | `enabled.txt` | Tells UE4SS to load the mod |
 | `tests/bar_test.lua` | Checks the mod against a small stand-in for the game: `lua tests/bar_test.lua` (Lua 5.4) |
 
