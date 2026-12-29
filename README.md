@@ -147,4 +147,4 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 
 ## License
 
-No license has been chosen for this mod yet.
+Apache License 2.0, see [LICENSE](LICENSE).
