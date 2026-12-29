@@ -129,7 +129,7 @@ If a mod has no icon, it isn't running, or it is an older version that doesn't t
 | `Scripts/options.lua` | Reads your settings, and writes the file at the first start |
 | `icons/` | A faint and a lit picture for each mod |
 | `docs/` | Interactive simulation of the bar, see [docs/README.md](docs/README.md) |
-| `.github/` | Makes a draft release with the mod's zip, started by hand from the Actions tab |
+| `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 | `enabled.txt` | Tells UE4SS to load the mod |
 | `tests/bar_test.lua` | Checks the mod against a small stand-in for the game: `lua tests/bar_test.lua` (Lua 5.4) |
 
