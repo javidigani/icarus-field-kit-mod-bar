@@ -1,13 +1,12 @@
 -- The bar, built from plain UMG widgets while the game runs. It never takes mouse clicks.
 
-local Fonts = require("fonts")
 local Place = require("place")
 
 local Bar = { log = function(_) end }
 
 local CELL, ICON = Place.CELL, 32
-local TOP, LINE_Y, KEY_Y, TICK = 16, 36, 43, 5      -- the line is level with the compass and the temperature
-local HEIGHT, KEY_SIZE = 60, 9
+local TOP, LINE_Y, TICK = 16, 36, 5      -- the line is level with the compass and the temperature
+local HEIGHT = LINE_Y + TICK
 local Z_IN_VIEWPORT = 4                             -- under the panels of the mods
 local VIS_COLLAPSED, VIS_HIT_TEST_INVISIBLE = 1, 3
 local COLOR = { R = 0.708, G = 0.791, B = 0.456, A = 1 }     -- the pale green of the game's HUD, #dbe6b4
@@ -43,16 +42,16 @@ local function rect(tree, panel, x, y, w, h, opacity)
     place(panel, img, x, y, w, h)
 end
 
--- A picture from the icons folder. nil if the game can't load it: the key then stands alone.
-local function picture(pc, tree, panel, file, x)
+-- A picture from the icons folder. Its place stays empty if the game can't load it.
+local function picture(pc, tree, panel, file, x, opacity)
     local ok, tex = pcall(function()
         return StaticFindObject("/Script/Engine.Default__KismetRenderingLibrary"):ImportFileAsTexture2D(pc:GetWorld(), file)
     end)
-    if not ok or not valid(tex) then Bar.log("could not load " .. file); return nil end
+    if not ok or not valid(tex) then return Bar.log("could not load " .. file) end
     local img = construct("Image", tree)
     img:SetBrushFromTexture(tex, false)     -- the widget keeps the picture alive
+    img:SetRenderOpacity(opacity)
     place(panel, img, x, 0, ICON, ICON)
-    return img
 end
 
 local function build(pc, mods, look)
@@ -72,33 +71,13 @@ local function build(pc, mods, look)
     rect(tree, panel, 0, LINE_Y, width, 1, look.faint)
     rect(tree, panel, 0, LINE_Y + 1, 1, TICK - 1, look.faint)
     rect(tree, panel, width - 1, LINE_Y + 1, 1, TICK - 1, look.faint)
-
-    local u = { widget = widget, panel = panel, slot = slot, count = #mods, icons = {} }
-    for i, mod in ipairs(mods) do
-        local x = (i - 1) * CELL
-        local icon = {
-            faint = picture(pc, tree, panel, look.icons .. mod.name .. ".png", x + (CELL - ICON) / 2),
-            lit = picture(pc, tree, panel, look.icons .. mod.name .. "-lit.png", x + (CELL - ICON) / 2),
-        }
-        if icon.faint then icon.faint:SetRenderOpacity(look.faint) end
-        if mod.key ~= "" then
-            local tb = construct("TextBlock", tree)
-            Fonts.apply(tb, "title", KEY_SIZE)
-            tb:SetColorAndOpacity({ SpecifiedColor = COLOR, ColorUseRule = 0 })
-            tb:SetShadowOffset({ X = 1, Y = 1 })
-            tb:SetShadowColorAndOpacity({ R = 0, G = 0, B = 0, A = 0.7 })
-            tb:SetText(FText(mod.key))
-            place(panel, tb, x + CELL / 2, KEY_Y):SetAlignment({ X = 0.5, Y = 0 })
-            icon.key = tb
-        end
-        u.icons[i] = icon
+    for i, name in ipairs(mods) do
+        picture(pc, tree, panel, look.icons .. name .. ".png", (i - 1) * CELL + (CELL - ICON) / 2, look.faint)
     end
     widget:SetVisibility(VIS_COLLAPSED)
     widget:AddToViewport(Z_IN_VIEWPORT)
-    return u
+    return { widget = widget, panel = panel, slot = slot, count = #mods }
 end
-
-local function show(widget, on) if widget then widget:SetVisibility(on and VIS_HIT_TEST_INVISIBLE or VIS_COLLAPSED) end end
 
 local function layout(pc, look)
     local lib = StaticFindObject("/Script/UMG.Default__WidgetLayoutLibrary")
@@ -114,12 +93,10 @@ local function layout(pc, look)
     return true
 end
 
--- mods: from Mods.read. look: { icons, faint, size } from the settings.
+-- mods: from Mods.running. look: { icons, faint, size } from the settings.
 function Bar.show(pc, mods, look)
     if ui and not (valid(ui.widget) and ui.widget:IsInViewport()) then ui = nil end
-    local names = {}
-    for i, mod in ipairs(mods) do names[i] = mod.name .. "=" .. mod.key end
-    local which = table.concat(names, " ")
+    local which = table.concat(mods, " ")
     if ui and ui.which ~= which then ui.widget:RemoveFromParent(); ui = nil end
     if #mods == 0 then return end
     if not ui then
@@ -128,22 +105,13 @@ function Bar.show(pc, mods, look)
         Bar.log("showing " .. which)
     end
     if not layout(pc, look) then return end
-    for i, mod in ipairs(mods) do
-        local icon = ui.icons[i]
-        if icon.on ~= mod.lit then
-            icon.on = mod.lit
-            show(icon.faint, not mod.lit)
-            show(icon.lit, mod.lit)
-            if icon.key then icon.key:SetRenderOpacity(mod.lit and 1 or look.faint) end
-        end
-    end
-    if not ui.shown then ui.shown = true; show(ui.widget, true) end
+    if not ui.shown then ui.shown = true; ui.widget:SetVisibility(VIS_HIT_TEST_INVISIBLE) end
 end
 
 function Bar.hide()
     if not ui or not ui.shown then return end
     ui.shown = false
-    if valid(ui.widget) then show(ui.widget, false) end
+    if valid(ui.widget) then ui.widget:SetVisibility(VIS_COLLAPSED) end
 end
 
 return Bar

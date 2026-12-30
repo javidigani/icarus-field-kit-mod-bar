@@ -1,24 +1,22 @@
 -- IcarusVanillaPlus_ModBar
 -- A faint row of icons at the top of the screen, between the compass and the temperature: one for
--- each Icarus Vanilla+ mod that is running, with its key. An icon lights up while its mod is showing
--- something. It only reads what the mods say about themselves and changes nothing in the game.
+-- each Icarus Vanilla+ mod that is running. It only reads what the mods say about themselves and
+-- changes nothing in the game.
 -- Settings are in IcarusVanillaPlus_ModBar_settings.txt in ue4ss\Mods (options.lua).
 
 local OPTIONS = {
-    { "FAINT", 60, "How visible an icon is while its mod shows nothing, in percent: 10 to 100" },
+    { "FAINT", 60, "How visible the bar is, in percent: 10 to 100" },
     { "SIZE", 100, "Size of the bar in percent: 50 to 130" },
 }
 
 local Options = require("options")
 local Mods = require("mods")
 local Bar = require("bar")
-local Fonts = require("fonts")
 
-local TICK_MS = 100             -- how often the mods are asked
-local GLOW_SECONDS = 2          -- how long an icon without a key lights up
+local TICK_MS = 100             -- how often to look which mods are running
 
 local function log(msg) print("[IcarusVanillaPlus_ModBar] " .. msg .. "\n") end
-Options.log, Bar.log, Fonts.log = log, log, log
+Options.log, Bar.log = log, log
 
 local folder = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or "."
 local cfg = Options.load(folder, OPTIONS)
@@ -47,6 +45,11 @@ local function hudIsOff(pc)
     return ok and (vis == VIS_COLLAPSED or vis == VIS_HIDDEN)
 end
 
+-- The F2 menu of the mods shows the mouse cursor too, but there the bar stays.
+local function menuIsOpen(pc)
+    return pc.bShowMouseCursor == true and ModRef:GetSharedVariable("IcarusVanillaPlus.menu") ~= "1"
+end
+
 local world = nil
 local function tick()
     local pc = localController()
@@ -58,8 +61,8 @@ local function tick()
     end
     if not address then return end
     -- Menus show the mouse cursor. The bar hides there, like the mods' own panels.
-    if not valid(pc.Pawn) or pc.bShowMouseCursor == true or hudIsOff(pc) then return Bar.hide() end
-    Bar.show(pc, Mods.read(os.clock(), GLOW_SECONDS), look)
+    if not valid(pc.Pawn) or menuIsOpen(pc) or hudIsOff(pc) then return Bar.hide() end
+    Bar.show(pc, Mods.running(), look)
 end
 
 local lastError = nil

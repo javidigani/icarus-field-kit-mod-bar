@@ -1,17 +1,16 @@
 # Icarus Icon Bar
 
-A small HUD icon bar for the Steam game **Icarus** that shows which of your Icarus Vanilla+ mods are running, and which key opens each one, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
+A small HUD icon bar for the Steam game **Icarus** that shows which of your Icarus Vanilla+ mods are running, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
-**For players who love Icarus but can't play it every day.** These mods don't play the game for you. They get you back into it faster. This one helps you **pick up where you left off**: it reminds you which mods you have and what their keys are, and opening them stays up to you.
+**For players who love Icarus but can't play it every day.** These mods don't play the game for you. They get you back into it faster. This one helps you **pick up where you left off**: it reminds you which mods you have, and using them stays up to you.
 
 - Adds a faint row of icons between the compass and the temperature.
-- Shows one icon for each Vanilla+ mod that is running, with its key if it has one.
-- Lights up an icon while its mod is showing something. For Box Sorting and Bench Fetch, which have no key, the icon glows for two seconds after they moved items.
-- Stays out of the way: it is faint by default, takes no mouse clicks, and hides in menus and when the game's HUD is off.
+- Shows one icon for each Vanilla+ mod that is running, and nothing else. It always looks the same, whatever the mods are doing.
+- Stays out of the way: it is faint, takes no mouse clicks, and hides in menus and when the game's HUD is off.
 
 It only reads what the other mods say about themselves. It does not change any game file, game state or save data. Without other Vanilla+ mods it shows nothing.
 
-![The icon bar with two icons lit](preview.png)
+![The icon bar with all seven icons](preview.png)
 
 *The picture is put together from the mod's own icons. It is not a game screenshot.*
 
@@ -73,23 +72,21 @@ A dedicated server needs nothing installed.
 
 The mod manager updates the mod for you. If you installed it without the manager:
 
-Close Icarus and replace the mod's folder with the new one. Your settings are kept beside it, in `ue4ss\Mods\IcarusVanillaPlus_ModBar_settings.txt`.
+Close Icarus and replace the mod's folder with the new one. Your settings are kept beside it, in `ue4ss\Mods\IcarusVanillaPlus_ModBar_settings.txt`. Update the other Vanilla+ mods at the same time.
 
 ## Controls
 
-The bar has no key of its own, and you can't click it. The keys on it belong to the other mods:
+The bar has no key, and you can't click it. To show or hide what the mods draw, press F2: that opens the menu of the Vanilla+ mods. The bar stays on the screen while that menu is open.
 
-| Icon, from left to right | Key | Lights up |
-| --- | --- | --- |
-| [Upkeep Board](https://github.com/javidigani/icarus-vanilla-plus-upkeep-board) | F2 | While the board is on |
-| [Network Graph](https://github.com/javidigani/icarus-vanilla-plus-network-graph) | F4 | While the graph or the wiring diagram is open |
-| [Cairn Atlas](https://github.com/javidigani/icarus-vanilla-plus-cairn-atlas) | F5 | While the atlas is open |
-| [Orbital Notepad](https://github.com/javidigani/icarus-vanilla-plus-orbital-notepad) | F6 | While the task list is on the screen |
-| [Minimap](https://github.com/javidigani/icarus-vanilla-plus-minimap) | F8 | While the minimap is on the screen |
-| [Box Sorting](https://github.com/javidigani/icarus-vanilla-plus-box-sorting) | none | For two seconds after it sorted something |
-| [Bench Fetch](https://github.com/javidigani/icarus-vanilla-plus-bench-fetch) | none | For two seconds after it fetched something |
+The icons, from left to right:
 
-If you give one of these mods another key in its settings, the bar shows that key. When something happens while a menu is open, the icon glows once you close the menu.
+- [Upkeep Board](https://github.com/javidigani/icarus-vanilla-plus-upkeep-board)
+- [Network Graph](https://github.com/javidigani/icarus-vanilla-plus-network-graph)
+- [Cairn Atlas](https://github.com/javidigani/icarus-vanilla-plus-cairn-atlas)
+- [Orbital Notepad](https://github.com/javidigani/icarus-vanilla-plus-orbital-notepad)
+- [Minimap](https://github.com/javidigani/icarus-vanilla-plus-minimap)
+- [Box Sorting](https://github.com/javidigani/icarus-vanilla-plus-box-sorting)
+- [Bench Fetch](https://github.com/javidigani/icarus-vanilla-plus-bench-fetch)
 
 To try the bar without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
 
@@ -97,7 +94,7 @@ These settings are in `ue4ss\Mods\IcarusVanillaPlus_ModBar_settings.txt`, which 
 
 | Setting | What it does |
 | --- | --- |
-| `FAINT` | How visible an icon is while its mod shows nothing, in percent: 10 to 100 (60) |
+| `FAINT` | How visible the bar is, in percent: 10 to 100 (60) |
 | `SIZE` | Size of the bar in percent: 50 to 130 (100). On a narrow screen the bar shrinks to fit. |
 
 ## Uninstall
@@ -109,9 +106,9 @@ Delete the `IcarusVanillaPlus_ModBar` folder, and `IcarusVanillaPlus_ModBar_sett
 Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_ModBar]`.
 
 - `loaded`: the mod started.
-- `showing UpkeepBoard=F2 ...`: the mods the bar found, with their keys.
+- `showing UpkeepBoard ...`: the mods the bar found.
 - `7 icons at ...`: where the bar was placed, and its size.
-- `could not load ...`: a picture is missing or can't be read. The bar shows the key without it.
+- `could not load ...`: a picture is missing or can't be read. Its place on the bar stays empty.
 - `can't use ...`: a setting has a value that doesn't fit. The bar uses the default for it.
 - `error: ...`: something went wrong. The same error is not repeated in a row.
 
@@ -122,31 +119,30 @@ If a mod has no icon, it isn't running, or it is an older version that doesn't t
 | Path | What it does |
 | --- | --- |
 | `Scripts/main.lua` | Entry point: default settings, timer, when to show or hide the bar |
-| `Scripts/mods.lua` | Reads what the other mods say about themselves, and decides which icons are lit |
+| `Scripts/mods.lua` | Looks which of the other mods are running |
 | `Scripts/bar.lua` | Draws the bar in the game |
 | `Scripts/place.lua` | Works out where the bar fits between the compass and the temperature |
-| `Scripts/fonts.lua` | Finds the game's own fonts |
 | `Scripts/options.lua` | Reads your settings, and writes the file at the first start |
-| `icons/` | A faint and a lit picture for each mod |
+| `icons/` | A picture for each mod |
 | `docs/` | Interactive simulation of the bar, see [docs/README.md](docs/README.md) |
 | `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 | `enabled.txt` | Tells UE4SS to load the mod |
 | `tests/bar_test.lua` | Checks the mod against a small stand-in for the game: `lua tests/bar_test.lua` (Lua 5.4) |
 
-The mod has not been tested in the game yet. It was checked only with the test above.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player with all seven mods.
 
 ### For mod authors
 
-Each mod keeps a UE4SS shared variable called `IcarusVanillaPlus_<Mod>.bar`, with the text `key;showing;count`: its key or nothing, 1 or 0 for whether it is showing something, and a number that goes up each time it did something. For example, `F2;1;0`. The mods and their order are listed in `Scripts/mods.lua`.
+Each mod keeps a UE4SS shared variable called `IcarusVanillaPlus_<Mod>.bar`, set when it starts. The bar shows an icon for each one that has a text in it, whatever the text is. The mods write `;0;0`, because version 1.0.0 of the bar expects a key, whether the mod is showing something, and a count. The mods and their order are listed in `Scripts/mods.lua`.
 
 ## How does this mod control performance impact and lag?
 
 Icarus can lag on its own, so this mod is built to stay out of the way:
 
 - **Client-side only.** It runs on your PC and sends nothing to the server or other players. A dedicated server needs nothing installed.
-- **No per-frame work.** Ten times a second it reads one short text for each mod. It changes the bar only when an icon lights up or goes out, a mod appears, or the screen size changes.
-- **One scan of the game's text.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod looks through the game's text widgets when it first draws the bar, to pick up the game's fonts, and then remembers them.
-- **Pictures are loaded once for each world.** They are 14 small files of 64 by 64 pixels.
+- **No per-frame work.** Ten times a second it reads one short text for each mod. It changes the bar only when a mod appears or the screen size changes.
+- **No full-object scans.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod never does that.
+- **Pictures are loaded once for each world.** They are seven small files of 64 by 64 pixels.
 - **Read-only.** It never changes game state or save data.
 
 ## License
