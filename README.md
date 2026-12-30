@@ -129,7 +129,7 @@ If a mod has no icon, it isn't running, or it is an older version that doesn't t
 | `enabled.txt` | Tells UE4SS to load the mod |
 | `tests/bar_test.lua` | Checks the mod against a small stand-in for the game: `lua tests/bar_test.lua` (Lua 5.4) |
 
-The mod has not been tested in the game yet. It was checked only with the test above.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0, in single player with all seven mods.
 
 ### For mod authors
 

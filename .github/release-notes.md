@@ -14,4 +14,4 @@ Install it on your own PC. A dedicated server needs nothing installed. The [READ
 
 ## Status
 
-Not tried in the game yet.
+Tested in single player with all seven mods.
