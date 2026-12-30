@@ -8,6 +8,10 @@ By hand: install the stable [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/
 
 Install it on your own PC. A dedicated server needs nothing installed. The [README](https://github.com/javidigani/icarus-vanilla-plus-mod-bar#readme) has the full steps.
 
+## Changes
+
+- The bar now only shows which mods are running. The keys under the icons are gone, because one menu (F2) shows and hides all the mods, and icons no longer light up. Update your other Vanilla+ mods together with this one.
+
 ## Status
 
-Not tried in the game yet.
+Tested in single player with all seven mods.
