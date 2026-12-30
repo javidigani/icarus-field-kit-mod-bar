@@ -62,20 +62,17 @@ FindFirstOf = function(name)
     end
     return setmetatable({ class = name }, Widget)
 end
-package.loaded.fonts = { apply = function(tb, _, size) tb.fontSize = size end }
 LoopInGameThreadWithDelay = function(_, fn) ticker = fn end
 
 dofile("IcarusVanillaPlus_ModBar/Scripts/main.lua")
 local function tick() now = now + 0.1; ticker() end
 local function bar() local n, w = 0, nil; for v in pairs(viewport) do n, w = n + 1, v end; check("one bar at most", n <= 1, true); return w end
 local function panel() return bar().WidgetTree.RootWidget.kids[1] end
-local function seen(kind)
+local function seen()
     local out = {}
     for _, slot in ipairs(panel().child.kids) do
-        local c = slot.child
-        local file = rawget(c, "file")
-        if kind == "key" and rawget(c, "Text") then out[#out + 1] = c.Text end
-        if kind == "icon" and file and c.Visibility == 3 then out[#out + 1] = file:match("([^\\]+)%.png$") end
+        local file = rawget(slot.child, "file")
+        if file then out[#out + 1] = file:match("([^\\]+)%.png$") end
     end
     return table.concat(out, " ")
 end
@@ -84,46 +81,37 @@ end
 tick()
 check("no mods, no bar", bar(), nil)
 
-shared["IcarusVanillaPlus_UpkeepBoard.bar"] = "F2;0;0"
+-- Today's mods, and an older version that still tells its key and that it is showing something.
+shared["IcarusVanillaPlus_UpkeepBoard.bar"] = ";0;0"
 shared["IcarusVanillaPlus_Minimap.bar"] = "F8;1;0"
 tick()
-check("only running mods", seen("icon"), "UpkeepBoard Minimap-lit")
-check("their keys", seen("key"), "F2 F8")
+check("only running mods", seen(), "UpkeepBoard Minimap")
 check("shown", bar().Visibility, 3)
 
-shared["IcarusVanillaPlus_UpkeepBoard.bar"] = "F2;1;0"
-tick()
-check("lit when open", seen("icon"), "UpkeepBoard-lit Minimap-lit")
-
-for name, key in pairs({ NetworkGraph = "F4", CairnAtlas = "F5", OrbitalNotepad = "F6", BoxSorting = "", BenchFetch = "" }) do
-    shared["IcarusVanillaPlus_" .. name .. ".bar"] = key .. ";0;0"
+for _, name in ipairs({ "NetworkGraph", "CairnAtlas", "OrbitalNotepad", "BoxSorting", "BenchFetch" }) do
+    shared["IcarusVanillaPlus_" .. name .. ".bar"] = ";0;0"
 end
 tick()
-check("all seven, in order", seen("icon"), "UpkeepBoard-lit NetworkGraph CairnAtlas OrbitalNotepad Minimap-lit BoxSorting BenchFetch")
-check("no text without a key", seen("key"), "F2 F4 F5 F6 F8")
+local ALL = "UpkeepBoard NetworkGraph CairnAtlas OrbitalNotepad Minimap BoxSorting BenchFetch"
+check("all seven, in order", seen(), ALL)
 check("16:9: middle of the gap", panel().Position.X, 1415)
 check("16:9: full size", panel().child.RenderScale.X, 1)
 local before = loads
-tick(); tick()
-check("pictures are loaded once", loads, before)
-
--- Bench fetch works while a menu is open: the glow waits until the bar can be seen.
-pc.bShowMouseCursor = true
-tick()
-check("hidden in menus", bar().Visibility, 1)
 shared["IcarusVanillaPlus_BenchFetch.bar"] = ";0;1"
-for _ = 1, 100 do tick() end
-pc.bShowMouseCursor = false
-tick()
-check("glows after the menu", seen("icon"):match("%S+$"), "BenchFetch-lit")
-for _ = 1, 25 do tick() end
-check("then goes faint", seen("icon"):match("%S+$"), "BenchFetch")
+tick(); tick()
+check("nothing is drawn again", loads, before)
+
+pc.bShowMouseCursor = true; tick()
+check("hidden in menus", bar().Visibility, 1)
+shared["IcarusVanillaPlus.menu"] = "1"; tick()
+check("but not in the F2 menu", bar().Visibility, 3)
+shared["IcarusVanillaPlus.menu"], pc.bShowMouseCursor = "0", false; tick()
 
 hudVis = 1; tick(); check("hidden with the game's HUD", bar().Visibility, 1)
 hudVis = 3; tick(); check("back with it", bar().Visibility, 3)
 
 viewport = {}; worldId = 2; tick()
-check("built again in a new world", seen("key"), "F2 F4 F5 F6 F8")
+check("built again in a new world", seen(), ALL)
 
 local Place = require("place")
 for name, w in pairs({ ["16:9"] = 1920, ["16:10"] = 1728, ["21:9"] = 2520, ["4:3"] = 1440 }) do
