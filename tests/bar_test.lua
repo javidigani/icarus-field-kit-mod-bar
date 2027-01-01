@@ -1,6 +1,6 @@
 -- Runs the mod against a small stand-in for the game. It can't prove anything about the real game.
 -- Run from the repository's folder: lua tests/bar_test.lua
-package.path = "IcarusVanillaPlus_ModBar/Scripts/?.lua;" .. package.path
+package.path = "IcarusFieldKit_ModBar/Scripts/?.lua;" .. package.path
 
 local checks = 0
 local function check(what, got, want)
@@ -64,7 +64,7 @@ FindFirstOf = function(name)
 end
 LoopInGameThreadWithDelay = function(_, fn) ticker = fn end
 
-dofile("IcarusVanillaPlus_ModBar/Scripts/main.lua")
+dofile("IcarusFieldKit_ModBar/Scripts/main.lua")
 local function tick() now = now + 0.1; ticker() end
 local function bar() local n, w = 0, nil; for v in pairs(viewport) do n, w = n + 1, v end; check("one bar at most", n <= 1, true); return w end
 local function panel() return bar().WidgetTree.RootWidget.kids[1] end

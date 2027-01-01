@@ -1,8 +1,14 @@
--- IcarusVanillaPlus_ModBar
+-- IcarusFieldKit_ModBar
 -- A faint row of icons at the top of the screen, between the compass and the temperature: one for
--- each Icarus Vanilla+ mod that is running. It only reads what the mods say about themselves and
+-- each Icarus Field Kit mod that is running. It only reads what the mods say about themselves and
 -- changes nothing in the game.
--- Settings are in IcarusVanillaPlus_ModBar_settings.txt in ue4ss\Mods (options.lua).
+-- Settings are in IcarusFieldKit_ModBar_settings.txt in ue4ss\Mods (options.lua).
+
+local Renamed = require("renamed")
+if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
+    print("[IcarusFieldKit_ModBar] " .. Renamed.MESSAGE .. "\n")
+    return
+end
 
 local OPTIONS = {
     { "FAINT", 60, "How visible the bar is, in percent: 10 to 100" },
@@ -15,7 +21,7 @@ local Bar = require("bar")
 
 local TICK_MS = 100             -- how often to look which mods are running
 
-local function log(msg) print("[IcarusVanillaPlus_ModBar] " .. msg .. "\n") end
+local function log(msg) print("[IcarusFieldKit_ModBar] " .. msg .. "\n") end
 Options.log, Bar.log = log, log
 
 local folder = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or "."

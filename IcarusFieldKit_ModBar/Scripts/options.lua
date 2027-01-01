@@ -4,7 +4,8 @@
 
 local Options = { log = function(_) end }
 
-local MOD = "IcarusVanillaPlus_ModBar"
+local MOD = "IcarusFieldKit_ModBar"
+local OLD_MODS = { "IcarusVanillaPlus_ModBar" }     -- the folder's names in earlier versions, the latest first
 
 local HEAD = "# Settings for " .. MOD .. ". Change a value, save, then restart the game.\n"
     .. "# Delete this file to go back to the defaults. Updating the mod keeps it.\n"
@@ -16,11 +17,25 @@ local function parse(text, default)
     return text:match("^%w+$") and text:upper()
 end
 
+local function exists(name)
+    local file = io.open(name, "rb")
+    if file then file:close() end
+    return file ~= nil
+end
+
 -- folder: the mod's own folder. list: { name, default, comment } for each setting.
 -- Returns the values by name, and whether the file has them all.
 function Options.load(folder, list)
     local mods = folder:match("^(.*[/\\])[^/\\]+$") or ""
     local path = mods .. MOD .. "_settings.txt"
+    for _, old in ipairs(OLD_MODS) do
+        local oldPath = mods .. old .. "_settings.txt"
+        if not exists(path) and exists(oldPath) then
+            local ok, err = os.rename(oldPath, path)
+            Options.log(ok and "moved " .. oldPath .. " to " .. path or "could not move " .. oldPath .. ": " .. tostring(err))
+            if not ok then path = oldPath end
+        end
+    end
     local values, defaults, inFile = {}, {}, {}
     for _, o in ipairs(list) do
         defaults[o[1]] = o[2]
